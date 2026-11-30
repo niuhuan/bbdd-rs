@@ -64,6 +64,11 @@ jobs:
         run: rustup target add ${{ matrix.config.target }}
 
       - name: cli build
+        env:
+          # ffmpeg-sys-next 只在 MSVC 上走 vcpkg。Linux / macOS 靠 pkg-config，
+          # 而且 link_vcpkg_ffmpeg 打开了 static，所以必须指向这个 triplet 的 .pc。
+          PKG_CONFIG_PATH: ${{ github.workspace }}/vcpkg/installed/${{ matrix.config.vcpkg_triplet }}/lib/pkgconfig
+          PKG_CONFIG_ALLOW_CROSS: "1"
         run: |
           cargo build --release --features=cli,ffmpeg7_1,link_vcpkg_ffmpeg --target ${{ matrix.config.target }}
 

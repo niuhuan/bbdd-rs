@@ -13,7 +13,7 @@ Rust stable。TLS 必须开 `native-tls`（默认）或 `rustls` 其中之一。
 | --- | --- | --- |
 | macOS（Apple Silicon，只编本机） | vcpkg `ffmpeg:arm64-osx`，或本机 pkg-config 能找到的 libav | `VCPKG_ROOT`，`PKG_CONFIG_PATH=$VCPKG_ROOT/installed/arm64-osx/lib/pkgconfig` |
 | macOS（通用二进制，arm64 + x86_64） | 上面再加 `ffmpeg:x64-osx` | 再加下面的交叉变量。变量名里的 `-` 要写成 `_`，shell 不能导出带连字符的名字 |
-| Linux | 发行版的 `ffmpeg` / `libav*-dev`，pkg-config 能找到 | 不需要 vcpkg |
+| Linux | 发行版的 `ffmpeg` / `libav*-dev`，或 vcpkg `ffmpeg:x64-linux` | 系统包时 pkg-config 能找到即可。vcpkg 时要 `PKG_CONFIG_PATH=$VCPKG_ROOT/installed/x64-linux/lib/pkgconfig` |
 | Windows | vcpkg `ffmpeg:x64-windows`，或外部 `ffmpeg.exe` | `VCPKG_ROOT`。`link_vcpkg_ffmpeg` 在 MSVC 上由构建脚本读 vcpkg |
 | Android / iOS | 不链接系统 libav。混流必须开 `rsmpeg-build`，从源码编 LGPL FFmpeg | Android NDK、Xcode。不要开单独的 `rsmpeg` 或 `ffmpeg*` |
 
@@ -26,7 +26,7 @@ export PKG_CONFIG_ALLOW_CROSS_x86_64_apple_darwin=1
 export PKG_CONFIG_PATH_x86_64_apple_darwin="$VCPKG_ROOT/installed/x64-osx/lib/pkgconfig"
 ```
 
-`ffmpeg-sys-next` 在 macOS 上不读 `VCPKG_ROOT`，只认 `PKG_CONFIG_PATH`。`x86_64-apple-darwin` 是交叉编译，还要目标自己的 `PKG_CONFIG_PATH_x86_64_apple_darwin`。
+`ffmpeg-sys-next` 只在 MSVC 上读 `VCPKG_ROOT`。Linux 和 macOS 都只认 `PKG_CONFIG_PATH`。`x86_64-apple-darwin` 是交叉编译，还要目标自己的 `PKG_CONFIG_PATH_x86_64_apple_darwin`。
 
 ## 安装 cli
 
@@ -168,5 +168,5 @@ cd vcpkg
 export VCPKG_ROOT="$(pwd)"
 ```
 
-Windows 用 `ffmpeg:x64-windows`。Linux 用系统包即可，不必走 vcpkg。
+Windows 用 `ffmpeg:x64-windows`。Linux 可以用系统包，也可以用 vcpkg，但要把 `installed/x64-linux/lib/pkgconfig` 放进 `PKG_CONFIG_PATH`。
 
